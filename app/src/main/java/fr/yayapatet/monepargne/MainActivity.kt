@@ -115,21 +115,28 @@ fun SavingsApp(store: SavingsStore) {
     }
 }
 
+private fun Modifier.starfieldBackground(): Modifier = drawBehind {
+    val stars = listOf(
+        .03f to .04f, .11f to .09f, .2f to .035f, .29f to .12f, .39f to .055f, .49f to .1f, .6f to .035f, .71f to .11f, .82f to .045f, .94f to .09f,
+        .06f to .18f, .16f to .23f, .26f to .19f, .36f to .25f, .46f to .18f, .56f to .24f, .66f to .18f, .76f to .25f, .86f to .19f, .97f to .24f,
+        .025f to .33f, .13f to .3f, .23f to .36f, .33f to .31f, .43f to .38f, .53f to .32f, .63f to .37f, .73f to .31f, .83f to .37f, .93f to .32f,
+        .07f to .44f, .17f to .49f, .27f to .43f, .37f to .5f, .47f to .44f, .57f to .5f, .67f to .44f, .77f to .5f, .87f to .44f, .97f to .49f,
+        .025f to .58f, .12f to .55f, .22f to .61f, .32f to .56f, .42f to .62f, .52f to .56f, .62f to .62f, .72f to .56f, .82f to .62f, .92f to .57f,
+        .06f to .69f, .16f to .74f, .26f to .68f, .36f to .75f, .46f to .69f, .56f to .75f, .66f to .69f, .76f to .75f, .86f to .69f, .96f to .74f,
+        .025f to .83f, .13f to .79f, .23f to .85f, .33f to .8f, .43f to .86f, .53f to .8f, .63f to .86f, .73f to .8f, .83f to .86f, .93f to .81f,
+        .07f to .94f, .18f to .9f, .29f to .96f, .4f to .91f, .51f to .96f, .62f to .91f, .73f to .96f, .84f to .91f, .95f to .96f
+    )
+    stars.forEachIndexed { index, point ->
+        val alpha = if (index % 7 == 0) .48f else if (index % 3 == 0) .27f else .16f
+        val radius = if (index % 9 == 0) 2.dp.toPx() else if (index % 3 == 0) 1.35.dp.toPx() else .9.dp.toPx()
+        drawCircle(Color.White.copy(alpha = alpha), radius, Offset(size.width * point.first, size.height * point.second))
+    }
+}
+
 @Composable
 fun HomeScreen(store: SavingsStore, onYears: () -> Unit) {
     val totals = store.totals()
-    Column(Modifier.fillMaxSize().drawBehind {
-        val stars = listOf(.06f to .08f, .18f to .16f, .34f to .07f, .52f to .13f, .73f to .06f, .91f to .17f,
-            .12f to .31f, .29f to .27f, .46f to .34f, .67f to .25f, .84f to .36f, .96f to .48f,
-            .04f to .57f, .22f to .49f, .41f to .58f, .61f to .47f, .79f to .56f, .93f to .69f,
-            .13f to .76f, .31f to .68f, .51f to .79f, .7f to .72f, .88f to .86f, .06f to .91f,
-            .39f to .92f, .58f to .9f, .77f to .96f)
-        stars.forEachIndexed { index, point ->
-            val alpha = if (index % 4 == 0) .32f else .17f
-            val radius = if (index % 5 == 0) 1.7.dp.toPx() else 1.1.dp.toPx()
-            drawCircle(Color.White.copy(alpha = alpha), radius, Offset(size.width * point.first, size.height * point.second))
-        }
-    }.padding(horizontal = 24.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().starfieldBackground().padding(horizontal = 24.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(24.dp))
         EclipseMark()
         Spacer(Modifier.height(20.dp))
@@ -179,7 +186,7 @@ fun TotalCard(label: String, amount: Double, modifier: Modifier = Modifier) {
 @Composable
 fun YearsScreen(store: SavingsStore, onBack: () -> Unit, onMonth: (Int, Int) -> Unit) {
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 100 })
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp)) {
+    Column(Modifier.fillMaxSize().starfieldBackground().padding(horizontal = 18.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text("MON ÉPARGNE", color = Muted, fontSize = 11.sp, letterSpacing = 1.5.sp)
             Spacer(Modifier.weight(1f))
