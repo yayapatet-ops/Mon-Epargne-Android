@@ -168,9 +168,9 @@ fun YearsScreen(store: SavingsStore, onBack: () -> Unit, onMonth: (Int, Int) -> 
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 100 })
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = onBack, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("‹  Accueil", color = MauveLight, fontSize = 15.sp) }
-            Spacer(Modifier.weight(1f))
             Text("MON ÉPARGNE", color = Muted, fontSize = 11.sp, letterSpacing = 1.5.sp)
+            Spacer(Modifier.weight(1f))
+            Text("Glisse pour changer d’année", color = Muted.copy(alpha = .7f), fontSize = 10.sp)
         }
         HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { page ->
             val year = 2027 + page
@@ -185,31 +185,62 @@ fun YearsScreen(store: SavingsStore, onBack: () -> Unit, onMonth: (Int, Int) -> 
                         MonthTile(month, store.get(year, index + 1)) { onMonth(year, index) }
                     }
                 }
-                Spacer(Modifier.height(14.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp)) {
-                    Text("BILAN $year", color = Muted, fontSize = 11.sp, letterSpacing = 1.5.sp)
-                    Spacer(Modifier.height(7.dp))
-                    Text(money(totals.balance), color = if (totals.balance >= 0) Green else Red, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(18.dp))
+                Row(Modifier.fillMaxWidth().height(88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(2f).fillMaxHeight().clip(RoundedCornerShape(15.dp)).background(Panel)
+                        .border(1.dp, Mauve.copy(alpha = .35f), RoundedCornerShape(15.dp))
+                        .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.Center) {
+                        Text("BILAN $year", color = Muted, fontSize = 10.sp, letterSpacing = 1.2.sp)
+                        Spacer(Modifier.height(5.dp))
+                        Text(money(totals.balance), color = if (totals.balance >= 0) Green else Red,
+                            fontSize = 23.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                    Button(onClick = onBack, modifier = Modifier.weight(1f).fillMaxHeight(),
+                        shape = RoundedCornerShape(15.dp), contentPadding = PaddingValues(horizontal = 6.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Mauve, contentColor = Night)) {
+                        Text("Accueil", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                Text("Glisse pour changer d’année  ·  ${page + 1}/100", color = Muted.copy(alpha = .7f), fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             }
         }
     }
 }
-
 @Composable
 fun MonthTile(month: String, entry: MonthEntry, onClick: () -> Unit) {
     val filled = entry.income != 0.0 || entry.expenses != 0.0
-    Column(Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(15.dp)).background(if (filled) Panel2 else Panel)
-        .border(1.dp, if (filled) Mauve.copy(alpha = .65f) else Color.White.copy(alpha = .05f), RoundedCornerShape(15.dp))
+    val positive = filled && entry.balance > 0.0
+    val negative = filled && entry.balance < 0.0
+    val accent = when {
+        positive -> Green
+        negative -> Red
+        filled -> MauveLight
+        else -> Color.White
+    }
+    val tileBackground = when {
+        positive -> Green.copy(alpha = .13f)
+        negative -> Red.copy(alpha = .13f)
+        filled -> Panel2
+        else -> Panel
+    }
+    Column(Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(15.dp)).background(tileBackground)
+        .border(1.dp, when {
+            positive -> Green.copy(alpha = .75f)
+            negative -> Red.copy(alpha = .75f)
+            filled -> Mauve.copy(alpha = .65f)
+            else -> Color.White.copy(alpha = .05f)
+        }, RoundedCornerShape(15.dp))
         .clickable(onClick = onClick).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(month, color = if (filled) MauveLight else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(month, color = accent, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.size(5.dp).clip(CircleShape).background(if (filled) Mauve else Muted.copy(alpha = .18f)))
+        Box(Modifier.size(5.dp).clip(CircleShape).background(when {
+            positive -> Green
+            negative -> Red
+            filled -> Mauve
+            else -> Muted.copy(alpha = .18f)
+        }))
     }
 }
-
 @Composable
 fun MonthDialog(year: Int, monthIndex: Int, initial: MonthEntry, onDismiss: () -> Unit, onSave: (Double, Double) -> Unit) {
     var income by remember(year, monthIndex) { mutableStateOf(if (initial.income == 0.0) "" else decimal(initial.income)) }
