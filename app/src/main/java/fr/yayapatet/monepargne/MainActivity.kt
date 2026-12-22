@@ -48,7 +48,8 @@ data class MonthEntry(val income: Double = 0.0, val expenses: Double = 0.0) {
 }
 
 class SavingsStore(context: Context) {
-    private val prefs = context.getSharedPreferences("mon_epargne_data", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("mon_epargne_data", Context.MODE_PRIVATE)
     private val entries = mutableStateMapOf<String, MonthEntry>()
 
     init {
@@ -72,6 +73,7 @@ class SavingsStore(context: Context) {
             json.put(k, JSONObject().put("income", v.income).put("expenses", v.expenses))
         }
         prefs.edit().putString("entries", json.toString()).apply()
+        SavingsWidgetProvider.refresh(appContext)
     }
 
     fun totals(): MonthEntry = entries.values.fold(MonthEntry()) { acc, item ->
