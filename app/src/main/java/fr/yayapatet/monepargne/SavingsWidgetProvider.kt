@@ -52,6 +52,12 @@ class SavingsWidgetProvider : AppWidgetProvider() {
             }
             val formatted = NumberFormat.getCurrencyInstance(Locale.FRANCE).format(balance)
             views.setTextViewText(R.id.widget_amount, formatted)
+            val amountColor = when {
+                balance > 0.0 -> Color.rgb(92, 220, 137)
+                balance < 0.0 -> Color.rgb(255, 91, 105)
+                else -> Color.WHITE
+            }
+            views.setTextColor(R.id.widget_amount, amountColor)
             views.setImageViewBitmap(R.id.widget_background_art, createBackground())
             val intent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
