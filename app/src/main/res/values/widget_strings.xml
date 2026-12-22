@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="savings_widget_description">Affiche ton épargne cumulée depuis janvier 2027 sur ton écran d'accueil.</string>
+    <string name="mon_epargne_widget_description">Savings total on your home screen.</string>
 </resources>
