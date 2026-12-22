@@ -127,9 +127,17 @@ private fun Modifier.starfieldBackground(): Modifier = drawBehind {
         .07f to .94f, .18f to .9f, .29f to .96f, .4f to .91f, .51f to .96f, .62f to .91f, .73f to .96f, .84f to .91f, .95f to .96f
     )
     stars.forEachIndexed { index, point ->
-        val alpha = if (index % 7 == 0) .48f else if (index % 3 == 0) .27f else .16f
-        val radius = if (index % 9 == 0) 2.dp.toPx() else if (index % 3 == 0) 1.35.dp.toPx() else .9.dp.toPx()
+        val alpha = if (index % 7 == 0) .72f else if (index % 3 == 0) .42f else .28f
+        val radius = if (index % 9 == 0) 2.2.dp.toPx() else if (index % 3 == 0) 1.55.dp.toPx() else 1.05.dp.toPx()
         drawCircle(Color.White.copy(alpha = alpha), radius, Offset(size.width * point.first, size.height * point.second))
+    }
+    // Une seconde couche de petites étoiles réparties sur tout le ciel.
+    (0 until 150).forEach { index ->
+        val x = ((index * 37) % 997) / 997f
+        val y = ((index * 61) % 991) / 991f
+        val alpha = if (index % 11 == 0) .58f else if (index % 4 == 0) .32f else .2f
+        val radius = if (index % 11 == 0) 1.8.dp.toPx() else .85.dp.toPx()
+        drawCircle(Color.White.copy(alpha = alpha), radius, Offset(size.width * x, size.height * y))
     }
 }
 
@@ -252,7 +260,7 @@ fun MonthTile(month: String, entry: MonthEntry, onClick: () -> Unit) {
             else -> Color.White.copy(alpha = .05f)
         }, RoundedCornerShape(15.dp))
         .clickable(onClick = onClick).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(month, color = accent, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(month, color = accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.size(5.dp).clip(CircleShape).background(when {
             positive -> Green
