@@ -254,6 +254,12 @@ fun MonthTile(month: String, entry: MonthEntry, onClick: () -> Unit) {
         filled -> Panel2
         else -> Panel
     }
+    val savingsLabel = if (filled) money(entry.balance) else "—"
+    val savingsColor = when {
+        positive -> Green
+        negative -> Red
+        else -> Muted
+    }
     Column(Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(15.dp)).background(tileBackground)
         .border(1.dp, when {
             positive -> Green.copy(alpha = .75f)
@@ -261,15 +267,12 @@ fun MonthTile(month: String, entry: MonthEntry, onClick: () -> Unit) {
             filled -> Mauve.copy(alpha = .65f)
             else -> Color.White.copy(alpha = .05f)
         }, RoundedCornerShape(15.dp))
-        .clickable(onClick = onClick).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        .clickable(onClick = onClick).padding(horizontal = 5.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(month, color = accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.size(5.dp).clip(CircleShape).background(when {
-            positive -> Green
-            negative -> Red
-            filled -> Mauve
-            else -> Muted.copy(alpha = .18f)
-        }))
+        Text(savingsLabel, color = savingsColor, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, softWrap = false)
     }
 }
 @Composable
