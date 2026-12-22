@@ -65,9 +65,10 @@ class SavingsStore(context: Context) {
 
     fun get(year: Int, month: Int) = entries["$year-${month.toString().padStart(2, '0')}"] ?: MonthEntry()
 
-    fun save(year: Int, month: Int, income: Double, expenses: Double) {
+    fun add(year: Int, month: Int, income: Double, expenses: Double) {
         val key = "$year-${month.toString().padStart(2, '0')}"
-        entries[key] = MonthEntry(income, expenses)
+        val current = get(year, month)
+        entries[key] = MonthEntry(current.income + income, current.expenses + expenses)
         val json = JSONObject()
         entries.forEach { (k, v) ->
             json.put(k, JSONObject().put("income", v.income).put("expenses", v.expenses))
@@ -109,7 +110,7 @@ fun SavingsApp(store: SavingsStore) {
             if (selectedMonth >= 0) {
                 val current = store.get(selectedYear, selectedMonth + 1)
                 MonthDialog(selectedYear, selectedMonth, current, onDismiss = { selectedMonth = -1 }, onSave = { income, expenses ->
-                    store.save(selectedYear, selectedMonth + 1, income, expenses)
+                    store.add(selectedYear, selectedMonth + 1, income, expenses)
                     selectedMonth = -1
                 })
             }
@@ -277,17 +278,24 @@ fun MonthTile(month: String, entry: MonthEntry, onClick: () -> Unit) {
 }
 @Composable
 fun MonthDialog(year: Int, monthIndex: Int, initial: MonthEntry, onDismiss: () -> Unit, onSave: (Double, Double) -> Unit) {
-    var income by remember(year, monthIndex) { mutableStateOf(if (initial.income == 0.0) "" else decimal(initial.income)) }
-    var expenses by remember(year, monthIndex) { mutableStateOf(if (initial.expenses == 0.0) "" else decimal(initial.expenses)) }
+    var income by remember(year, monthIndex) { mutableStateOf("") }
+    var expenses by remember(year, monthIndex) { mutableStateOf("") }
     AlertDialog(onDismissRequest = onDismiss, containerColor = Panel,
         title = { Text("${months[monthIndex]} $year", color = Color.White, fontWeight = FontWeight.SemiBold) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            MoneyField("Revenus du mois (€)", income, { income = it })
-            MoneyField("Dépenses du mois (€)", expenses, { expenses = it })
+            Text("Déjà enregistré", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Revenus : ${money(initial.income)}", color = Green, fontSize = 13.sp)
+                Text("Dépenses : ${money(initial.expenses)}", color = Red, fontSize = 13.sp)
+            }
+            Divider(color = Muted.copy(alpha = .2f))
+            Text("Saisis uniquement les nouveaux montants à ajouter.", color = Muted, fontSize = 12.sp)
+            MoneyField("Ajouter des revenus (€)", income, { income = it })
+            MoneyField("Ajouter des dépenses (€)", expenses, { expenses = it })
         } },
         confirmButton = { Button(onClick = { onSave(parseMoney(income), parseMoney(expenses)) },
             colors = ButtonDefaults.buttonColors(containerColor = Mauve, contentColor = Night), shape = RoundedCornerShape(12.dp)) {
-            Text("Valider", fontWeight = FontWeight.SemiBold)
+            Text("Ajouter", fontWeight = FontWeight.SemiBold)
         } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler", color = Muted) } }
     )
