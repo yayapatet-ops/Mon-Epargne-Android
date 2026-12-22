@@ -10,6 +10,5 @@
     <path android:fillColor="#101016" android:pathData="M65,17 A33,33 0 1,1 65,83 A33,33 0 1,1 65,17 Z"/>
     <path android:fillColor="#D8C2EE" android:strokeColor="#D8C2EE" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round"
         android:fillType="evenOdd"
-        android:pathData="M70,36 C64,29 51,27 42,34 C29,43 29,64 42,74 C51,81 64,79 70,72 M35,47 L64,47 M34,60 L61,60"
-        android:strokeLineJoin="round"/>
+        android:pathData="M70,36 C64,29 51,27 42,34 C29,43 29,64 42,74 C51,81 64,79 70,72 M35,47 L64,47 M34,60 L61,60"/>
 </vector>
