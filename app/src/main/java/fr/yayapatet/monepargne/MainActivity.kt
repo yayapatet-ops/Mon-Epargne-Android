@@ -21,7 +21,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -116,11 +118,22 @@ fun SavingsApp(store: SavingsStore) {
 @Composable
 fun HomeScreen(store: SavingsStore, onYears: () -> Unit) {
     val totals = store.totals()
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().drawBehind {
+        val stars = listOf(.06f to .08f, .18f to .16f, .34f to .07f, .52f to .13f, .73f to .06f, .91f to .17f,
+            .12f to .31f, .29f to .27f, .46f to .34f, .67f to .25f, .84f to .36f, .96f to .48f,
+            .04f to .57f, .22f to .49f, .41f to .58f, .61f to .47f, .79f to .56f, .93f to .69f,
+            .13f to .76f, .31f to .68f, .51f to .79f, .7f to .72f, .88f to .86f, .06f to .91f,
+            .39f to .92f, .58f to .9f, .77f to .96f)
+        stars.forEachIndexed { index, point ->
+            val alpha = if (index % 4 == 0) .32f else .17f
+            val radius = if (index % 5 == 0) 1.7.dp.toPx() else 1.1.dp.toPx()
+            drawCircle(Color.White.copy(alpha = alpha), radius, Offset(size.width * point.first, size.height * point.second))
+        }
+    }.padding(horizontal = 24.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(24.dp))
         EclipseMark()
         Spacer(Modifier.height(20.dp))
-        Text("Mon épargne", fontSize = 31.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+        Text("Mon Epargne", fontSize = 31.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
         Spacer(Modifier.height(7.dp))
         Text("Depuis la création · Janvier 2027", color = Muted, fontSize = 13.sp)
         Spacer(Modifier.height(42.dp))
@@ -202,6 +215,7 @@ fun YearsScreen(store: SavingsStore, onBack: () -> Unit, onMonth: (Int, Int) -> 
                         Text("Accueil", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
+                Spacer(Modifier.height(176.dp))
             }
         }
     }
@@ -231,7 +245,7 @@ fun MonthTile(month: String, entry: MonthEntry, onClick: () -> Unit) {
             else -> Color.White.copy(alpha = .05f)
         }, RoundedCornerShape(15.dp))
         .clickable(onClick = onClick).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(month, color = accent, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(month, color = accent, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.size(5.dp).clip(CircleShape).background(when {
             positive -> Green
