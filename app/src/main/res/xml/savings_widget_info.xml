@@ -5,4 +5,4 @@
     android:initialLayout="@layout/savings_widget"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:description="@string/savings_widget_description" />
+    android:description="@string/mon_epargne_widget_description" />
